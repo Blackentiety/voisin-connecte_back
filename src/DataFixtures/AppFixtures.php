@@ -41,10 +41,12 @@ class AppFixtures extends Fixture
 
         for ($i = 0; $i < 10; $i++) {
             $user = new User();
+            $urlAvatar = 'https://ui-avatars.com/api/?name=' . $user->getFirstname() . '+' . $user->getLastname() . '&background=random';
             $user->setEmail($faker->unique()->email())
                 ->setFirstname($faker->firstName())
                 ->setLastname($faker->lastName())
                 ->setPhoneNumber($faker->phoneNumber())
+                ->setProfilePicture($urlAvatar)
                 ->setRoles(['ROLE_USER'])
                 ->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-1 year')));
 
