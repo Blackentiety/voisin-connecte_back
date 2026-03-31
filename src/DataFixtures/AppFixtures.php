@@ -13,7 +13,6 @@ class AppFixtures extends Fixture
 {
     private UserPasswordHasherInterface $hasher;
 
-    // On injecte le service de hachage de Symfony pour sécuriser nos faux mots de passe
     public function __construct(UserPasswordHasherInterface $hasher)
     {
         $this->hasher = $hasher;
@@ -21,7 +20,7 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-        // On initialise
+
         $faker = Factory::create('fr_FR');
 
         // ==========================================
@@ -33,15 +32,16 @@ class AppFixtures extends Fixture
         foreach ($categoryNames as $name) {
             $category = new Category();
             $category->setName($name);
-            $manager->persist($category); // "Prépare cette catégorie à être sauvegardée"
+            $manager->persist($category);
 
-            $categories[] = $category; // On la stocke dans notre tableau
+            $categories[] = $category;
         }
 
         // ==========================================
         // 2. CRÉATION DES UTILISATEURS
         // ==========================================
         $users = [];
+        $badgesPossibles = ['SUPER_VOISIN', 'NOUVEAU', 'DE_CONFIANCE', 'RÉACTIF'];
 
         for ($i = 0; $i < 10; $i++) {
             $user = new User();
@@ -49,19 +49,15 @@ class AppFixtures extends Fixture
                 ->setFirstname($faker->firstName())
                 ->setLastname($faker->lastName())
                 ->setPhoneNumber($faker->phoneNumber())
-                ->setRoles(['ROLE_USER']);
+                ->setRoles(['ROLE_USER'])
+                // On ajoute la fameuse date de création (inscription dans l'année écoulée)
+                ->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-1 year')));
 
-            $badgesPossibles = [
-                'SUPER_VOISIN',   // Équivalent TOP_HELPER
-                'NOUVEAU',        // Équivalent NEWBIE
-                'DE_CONFIANCE',   // Équivalent TRUSTED
-                'RÉACTIF'         // Équivalent FAST_RESPONDER
-            ];
-
+            // Distribution aléatoire des badges français
             $badges = $faker->randomElements($badgesPossibles, $faker->numberBetween(0, 2));
             $user->setBadges($badges);
 
-            // Le mot de passe (on met 'password' pour tout le monde pour tester facilement)
+            // Sécurisation du mot de passe ('password' pour tout le monde)
             $hash = $this->hasher->hashPassword($user, 'password');
             $user->setPassword($hash);
 
@@ -69,6 +65,7 @@ class AppFixtures extends Fixture
             $users[] = $user;
         }
 
+        // On envoie la requête à MariaDB
         $manager->flush();
     }
 }
