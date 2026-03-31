@@ -3,10 +3,10 @@
 namespace App\DataFixtures;
 
 use App\Entity\Category;
+use App\Entity\User;
+use App\Entity\Service;
 use App\Entity\Proposal;
 use App\Entity\Review;
-use App\Entity\Service;
-use App\Entity\User;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 use Faker\Factory;
@@ -23,26 +23,19 @@ class AppFixtures extends Fixture
 
     public function load(ObjectManager $manager): void
     {
-
         $faker = Factory::create('fr_FR');
 
-        // ==========================================
-        // 1. CRÉATION DES CATÉGORIES
-        // ==========================================
+        // 1. LES CATÉGORIES
         $categoryNames = ['Bricolage', 'Jardinage', 'Garde d\'enfants', 'Informatique', 'Soutien scolaire', 'Déménagement'];
         $categories = [];
-
         foreach ($categoryNames as $name) {
             $category = new Category();
             $category->setName($name);
             $manager->persist($category);
-
             $categories[] = $category;
         }
 
-        // ==========================================
-        // 2. CRÉATION DES UTILISATEURS
-        // ==========================================
+        // 2. LES UTILISATEURS
         $users = [];
         $badgesPossibles = ['SUPER_VOISIN', 'NOUVEAU', 'DE_CONFIANCE', 'RÉACTIF'];
 
@@ -55,35 +48,25 @@ class AppFixtures extends Fixture
                 ->setRoles(['ROLE_USER'])
                 ->setCreatedAt(\DateTimeImmutable::createFromMutable($faker->dateTimeBetween('-1 year')));
 
-            // Distribution aléatoire des badges français
-            $badges = $faker->randomElements($badgesPossibles, $faker->numberBetween(0, 2));
-            $user->setBadges($badges);
-
-            // Sécurisation du mot de passe ('password' pour tout le monde)
-            $hash = $this->hasher->hashPassword($user, 'password');
-            $user->setPassword($hash);
+            $user->setBadges($faker->randomElements($badgesPossibles, $faker->numberBetween(0, 2)));
+            $user->setPassword($this->hasher->hashPassword($user, 'password'));
 
             $manager->persist($user);
             $users[] = $user;
         }
 
-        // ==========================================
-        // 3. CRÉATION DES SERVICES (ANNONCES)
-        // ==========================================
+        // 3. LES SERVICES (ANNONCES)
         $services = [];
-        $statuts = ['PENDING', 'IN_PROGRESS', 'DONE'];
-
         for ($j = 0; $j < 30; $j++) {
             $service = new Service();
-            // On tire une date au hasard dans les 6 derniers mois
             $dateCreation = $faker->dateTimeBetween('-6 months');
 
             $service->setTitle($faker->sentence(4))
                 ->setDescription($faker->paragraph(3))
                 ->setLocation($faker->city())
-                ->setStatus($faker->randomElement($statuts))
-                ->setIsUrgent($faker->boolean(20)) // 20% de chances d'être urgent
-                ->setCreatedAt(\DateTimeImmutable::createFromMutable($dateCreation))
+                ->setStatus($faker->randomElement(['PENDING', 'IN_PROGRESS', 'DONE']))
+                ->setIsUrgent($faker->boolean(20))
+                ->setCreatedAt(\DateTimeImmutable::createFromMutable($dateCreation)) // <--- ICI
                 ->setAuthor($faker->randomElement($users))
                 ->setCategory($faker->randomElement($categories));
 
@@ -91,31 +74,23 @@ class AppFixtures extends Fixture
             $services[] = $service;
         }
 
-        // ==========================================
-        // 4. CRÉATION DES CANDIDATURES (PROPOSALS)
-        // ==========================================
+        // 4. LES CANDIDATURES (PROPOSALS)
         foreach ($services as $service) {
-            // Chaque annonce a entre 0 et 3 candidatures
             $nbCandidatures = $faker->numberBetween(0, 3);
-
             for ($k = 0; $k < $nbCandidatures; $k++) {
                 $proposal = new Proposal();
-
-                // On choisit un candidat au hasard
                 $candidat = $faker->randomElement($users);
-
-                // Le candidat ne peut pas être l'auteur de l'annonce !
                 while ($candidat === $service->getAuthor()) {
                     $candidat = $faker->randomElement($users);
                 }
 
-                // La date de candidature doit être APRES la création de l'annonce
+                // Date de candidature après l'annonce
                 $dateAnnonce = $service->getCreatedAt()->format('Y-m-d H:i:s');
                 $dateCandidature = $faker->dateTimeBetween($dateAnnonce, 'now');
 
                 $proposal->setMessage($faker->realText(100))
-                    ->setIsAccepted($faker->boolean(25)) // 25% de chance d'être acceptée
-                    ->setCreatedAt(\DateTimeImmutable::createFromMutable($dateCandidature))
+                    ->setIsAccepted($faker->boolean(25))
+                    ->setCreatedAt(\DateTimeImmutable::createFromMutable($dateCandidature)) // <--- ICI
                     ->setApplicant($candidat)
                     ->setService($service);
 
@@ -123,15 +98,18 @@ class AppFixtures extends Fixture
             }
         }
 
-        // ==========================================
-        // 5. CRÉATION DES AVIS (REVIEWS)
-        // ==========================================
+        // 5. LES AVIS (REVIEWS)
         for ($l = 0; $l < 20; $l++) {
             $review = new Review();
             $serviceConcerne = $faker->randomElement($services);
 
+            // Date de l'avis après l'annonce
+            $dateAnnonce = $serviceConcerne->getCreatedAt()->format('Y-m-d H:i:s');
+            $dateReview = $faker->dateTimeBetween($dateAnnonce, 'now');
+
             $review->setRating($faker->numberBetween(1, 5))
                 ->setComment($faker->realText(50))
+                ->setCreatedAt(\DateTimeImmutable::createFromMutable($dateReview)) // <--- ICI
                 ->setAuthor($faker->randomElement($users))
                 ->setTarget($faker->randomElement($users))
                 ->setService($serviceConcerne);
