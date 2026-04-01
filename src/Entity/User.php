@@ -47,7 +47,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     private ?array $badges = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['user:read'])]
+    #[Groups(['user:read', 'user:write'])]
     private ?string $profile_picture = null;
 
     #[ORM\Column]
@@ -58,7 +58,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         $this->roles = ['ROLE_USER'];
         $this->badges = [];
         $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
-        $this->profile_picture = '/uploads/avatars/default.png';
+        $this->profile_picture = '/uploads/avatars/ad94a33c86f51ab4-69cd237a0ac4a.webp';
     }
 
     public function getId(): ?int

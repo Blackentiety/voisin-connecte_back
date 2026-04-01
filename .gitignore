@@ -12,3 +12,6 @@
 ###> lexik/jwt-authentication-bundle ###
 /config/jwt/*.pem
 ###< lexik/jwt-authentication-bundle ###
+/public/uploads/avatars/*
+!/public/uploads/avatars/ad94a33c86f51ab4-69cd237a0ac4a.webp
+!/public/uploads/avatars/.gitkeep
