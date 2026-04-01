@@ -67,4 +67,27 @@ class UserController extends AbstractController
 
         return $this->json($user, Response::HTTP_OK, [], ['groups' => 'user:read']);
     }
+
+    #[Route('/me', name: 'api_user_me_delete', methods: ['DELETE'])]
+    public function deleteMe(): JsonResponse
+    {
+        $user = $this->getUser();
+
+        if (!$user instanceof User) {
+            return $this->json(['message' => 'Unauthorized'], Response::HTTP_UNAUTHORIZED);
+        }
+
+        $user->setEmail('deleted_' . bin2hex(random_bytes(8)) . '@anonyme.local');
+        $user->setFirstname('Utilisateur');
+        $user->setLastname('Supprimé');
+        $user->setPhoneNumber('');
+        $user->setProfilePicture('/uploads/avatars/default.png');
+        $user->setPassword(bin2hex(random_bytes(32)));
+        $user->setRoles([]);
+        $user->setBadges([]);
+
+        $this->entityManager->flush();
+
+        return $this->json(['message' => 'Compte anonymisé avec succès.'], Response::HTTP_OK);
+    }
 }
