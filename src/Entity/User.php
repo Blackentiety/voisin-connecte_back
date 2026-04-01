@@ -49,6 +49,13 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column]
     private ?\DateTimeImmutable $createdAt = null;
 
+    public function __construct(){
+        $this->roles = ['ROLE_USER'];
+        $this->badges = [];
+        $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+        $this->profile_picture = '/uploads/avatars/default.png';
+    }
+
     public function getId(): ?int
     {
         return $this->id;
