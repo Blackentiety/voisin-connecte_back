@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Entity;
 
 use App\Repository\ProposalRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: ProposalRepository::class)]
 class Proposal
@@ -12,24 +15,36 @@ class Proposal
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['proposal:read', 'service:read'])]
     private ?int $id = null;
 
     #[ORM\Column(type: Types::TEXT)]
+    #[Groups(['proposal:read', 'proposal:write'])]
     private ?string $message = null;
 
     #[ORM\Column]
+    #[Groups(['proposal:read'])]
     private ?bool $is_accepted = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['proposal:read'])]
     private ?Service $service = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['proposal:read'])]
     private ?User $applicant = null;
 
     #[ORM\Column]
+    #[Groups(['proposal:read'])]
     private ?\DateTimeImmutable $createdAt = null;
+
+    public function __construct()
+    {
+        $this->is_accepted = false;
+        $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
+    }
 
     public function getId(): ?int
     {
@@ -44,7 +59,6 @@ class Proposal
     public function setMessage(string $message): static
     {
         $this->message = $message;
-
         return $this;
     }
 
@@ -56,7 +70,6 @@ class Proposal
     public function setIsAccepted(bool $is_accepted): static
     {
         $this->is_accepted = $is_accepted;
-
         return $this;
     }
 
@@ -68,7 +81,6 @@ class Proposal
     public function setService(?Service $service): static
     {
         $this->service = $service;
-
         return $this;
     }
 
@@ -80,7 +92,6 @@ class Proposal
     public function setApplicant(?User $applicant): static
     {
         $this->applicant = $applicant;
-
         return $this;
     }
 
@@ -92,7 +103,6 @@ class Proposal
     public function setCreatedAt(\DateTimeImmutable $createdAt): static
     {
         $this->createdAt = $createdAt;
-
         return $this;
     }
 }

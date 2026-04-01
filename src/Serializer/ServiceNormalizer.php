@@ -36,8 +36,8 @@ final readonly class ServiceNormalizer implements NormalizerInterface
                 if ($object->getStatus() === 'IN_PROGRESS') {
                     $acceptedProposal = $this->proposalRepository->findOneBy([
                         'service' => $object,
-                        'isAccepted' => true,
-                        'helper' => $currentUser
+                        'is_accepted' => true,
+                        'applicant' => $currentUser
                     ]);
 
                     if ($acceptedProposal) {
