@@ -23,7 +23,7 @@ class Proposal
     private ?string $message = null;
 
     #[ORM\Column]
-    #[Groups(['proposal:read'])]
+    #[Groups(['proposal:read', 'service:read'])]
     private ?bool $is_accepted = null;
 
     #[ORM\ManyToOne(inversedBy: 'proposals')]
@@ -33,11 +33,11 @@ class Proposal
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    #[Groups(['proposal:read'])]
+    #[Groups(['proposal:read', 'service:read'])]
     private ?User $applicant = null;
 
     #[ORM\Column]
-    #[Groups(['proposal:read'])]
+    #[Groups(['proposal:read', 'service:read'])]
     private ?\DateTimeImmutable $createdAt = null;
 
     public function __construct()

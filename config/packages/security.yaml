@@ -31,5 +31,6 @@ security:
     access_control:
         - { path: ^/api/register, roles: PUBLIC_ACCESS }
         - { path: ^/api/login, roles: PUBLIC_ACCESS }
+        - { path: ^/api/categories, methods: [ GET ], roles: PUBLIC_ACCESS }
         - { path: ^/api/services, methods: [ GET ], roles: PUBLIC_ACCESS }
         - { path: ^/api, roles: IS_AUTHENTICATED_FULLY }
