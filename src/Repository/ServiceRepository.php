@@ -16,6 +16,19 @@ class ServiceRepository extends ServiceEntityRepository
         parent::__construct($registry, Service::class);
     }
 
+    public function findForKanban($user): array
+    {
+        return $this->createQueryBuilder('s')
+            ->select('DISTINCT s')
+            ->leftJoin('App\Entity\Proposal', 'p', 'WITH', 'p.service = s')
+            ->where('s.author = :user')
+            ->orWhere('p.applicant = :user')
+            ->setParameter('user', $user)
+            ->orderBy('s.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
 //    /**
 //     * @return Service[] Returns an array of Service objects
 //     */

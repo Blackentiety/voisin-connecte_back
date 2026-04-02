@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Entity\User;
+use App\Repository\ServiceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -130,5 +131,17 @@ class UserController extends AbstractController
         $this->entityManager->flush();
 
         return $this->json($user, Response::HTTP_OK, [], ['groups' => 'user:read']);
+    }
+
+    #[Route('/me/kanban', name: 'api_user_kanban', methods: ['GET'])]
+    public function kanban(ServiceRepository $serviceRepository): JsonResponse
+    {
+        $user = $this->getUser();
+
+        $services = $serviceRepository->findForKanban($user);
+
+        return $this->json($services, Response::HTTP_OK, [], [
+            'groups' => 'service:read'
+        ]);
     }
 }

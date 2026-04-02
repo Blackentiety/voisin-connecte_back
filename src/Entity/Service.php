@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Entity;
 
 use App\Repository\ServiceRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Serializer\Attribute\Groups;
@@ -56,11 +58,16 @@ class Service
     #[Groups(['service:read'])]
     private ?string $image = null;
 
+    #[ORM\OneToMany(mappedBy: 'service', targetEntity: Proposal::class)]
+    #[Groups(['service:read'])]
+    private Collection $proposals;
+
     public function __construct()
     {
         $this->status = 'PENDING';
         $this->createdAt = new \DateTimeImmutable('now', new \DateTimeZone('Europe/Paris'));
         $this->image = '/uploads/services/default_service.png';
+        $this->proposals = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -164,6 +171,35 @@ class Service
     public function setImage(?string $image): static
     {
         $this->image = $image;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Proposal>
+     */
+    public function getProposals(): Collection
+    {
+        return $this->proposals;
+    }
+
+    public function addProposal(Proposal $proposal): static
+    {
+        if (!$this->proposals->contains($proposal)) {
+            $this->proposals->add($proposal);
+            $proposal->setService($this);
+        }
+
+        return $this;
+    }
+
+    public function removeProposal(Proposal $proposal): static
+    {
+        if ($this->proposals->removeElement($proposal)) {
+            if ($proposal->getService() === $this) {
+                $proposal->setService(null);
+            }
+        }
+
         return $this;
     }
 }

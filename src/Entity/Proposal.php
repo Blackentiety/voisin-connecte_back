@@ -26,7 +26,7 @@ class Proposal
     #[Groups(['proposal:read'])]
     private ?bool $is_accepted = null;
 
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'proposals')]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['proposal:read'])]
     private ?Service $service = null;
