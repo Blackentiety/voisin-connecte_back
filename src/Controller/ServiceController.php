@@ -153,4 +153,22 @@ class ServiceController extends AbstractController
 
         return $this->json(['message' => 'Annonce supprimée avec succès.'], Response::HTTP_OK);
     }
+
+    #[Route('/{id}/complete', name: 'api_service_complete', methods: ['PATCH'])]
+    public function complete(Service $service): JsonResponse
+    {
+        if ($service->getAuthor() !== $this->getUser()) {
+            return $this->json(['message' => 'Interdit : Vous n\'êtes pas l\'auteur'], Response::HTTP_FORBIDDEN);
+        }
+
+        if ($service->getStatus() !== 'IN_PROGRESS') {
+            return $this->json(['message' => 'Le service doit être en cours pour être terminé'], Response::HTTP_BAD_REQUEST);
+        }
+
+        $service->setStatus('COMPLETED');
+
+        $this->entityManager->flush();
+
+        return $this->json($service, Response::HTTP_OK, [], ['groups' => 'service:read']);
+    }
 }
